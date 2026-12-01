@@ -34,6 +34,10 @@ All virtual machines communicate through a private network configured in Vagrant
 
 ## Project Screenshots
 
+### the platform photo
+
+![the platform photo](screenshots/platform.png)
+
 ### Zabbix Monitoring Dashboard
 
 ![Zabbix Dashboard](screenshots/zabbix-dashboard.png)
@@ -41,10 +45,6 @@ All virtual machines communicate through a private network configured in Vagrant
 ### Infrastructure Hosts Availability
 
 ![Hosts Availability](screenshots/hosts-availability.png)
-
-### Infrastructure Monitoring Metrics
-
-![the platform photo](screenshots/platform.png)
 
 ## Technology Stack
 
