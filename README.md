@@ -1,110 +1,252 @@
-# Vagrant Project — Multi-VM Development Environment
+# Automated Multi-Tier DevOps Platform
 
-This repository provides a multi-VM Vagrant environment used to run a small services stack (database, cache, message broker, application server, and web server) for development and testing.
+An automated, multi-tier application deployment environment built with **Vagrant, VirtualBox, and Shell Provisioning Scripts**. The project demonstrates Infrastructure as Code (IaC), automated service configuration, and centralized infrastructure monitoring using **Zabbix 7.0**.
 
-The environment is defined in the provided `Vagrantfile` and provisioned using shell scripts in the repository:
+The platform provisions a distributed VProfile application environment across multiple virtual machines, with each VM responsible for a specific infrastructure component.
 
-- `mariadb.sh` — provision the MariaDB / database VM (`db01`)
-- `memcached.sh` — provision the Memcached VM (`mc01`)
-- `rabbitmq.sh` — provision the RabbitMQ VM (`rmq01`)
-- `tomcat.sh` — provision the application VM running Tomcat (`app01`)
-- `nginx.sh` — provision the web/frontend VM (`web01`)
+## Project Overview
 
-Summary of Vagrant machines (as defined in `Vagrantfile`):
+This project automates the deployment and configuration of a multi-tier application infrastructure.
 
-- `db01` (eurolinux-vagrant/centos-stream-9) — private IP 192.168.56.15, memory: 2048 MB
-- `mc01` (eurolinux-vagrant/centos-stream-9) — private IP 192.168.56.14, memory: 900 MB
-- `rmq01` (eurolinux-vagrant/centos-stream-9) — private IP 192.168.56.13, memory: 600 MB
-- `app01` (eurolinux-vagrant/centos-stream-9) — private IP 192.168.56.12, memory: 4200 MB
-- `web01` (ubuntu/jammy64) — private IP 192.168.56.11, memory: 800 MB (GUI enabled in Vagrantfile)
+Instead of manually installing and configuring services on every virtual machine, provisioning scripts automate the setup process, making the environment easier to deploy, reproduce, and maintain.
 
-The Vagrant configuration uses the `virtualbox` provider for all VMs and enables the `vagrant-hostmanager` plugin to manage host entries.
+The infrastructure includes:
 
-## Prerequisites (host machine)
+- Web Tier – Nginx
+- Application Tier – Apache Tomcat
+- Database Tier – MariaDB
+- Messaging Tier – RabbitMQ
+- Caching Tier – Memcached
+- Monitoring Tier – Zabbix Server and Zabbix Agent 2
 
-Before running this environment on your workstation (Linux, macOS, or Windows), ensure the host machine meets these prerequisites:
+## Architecture
 
-- Virtualization support enabled in BIOS/UEFI (VT-x/AMD-V).
-- Vagrant installed (recommended >= 2.2.x). Install from https://www.vagrantup.com/
-- VirtualBox installed (recommended latest stable release). If you prefer another provider, update the `Vagrantfile` accordingly.
-- Vagrant plugin `vagrant-hostmanager` (used by this Vagrantfile to update /etc/hosts). Install with:
+| Virtual Machine | IP Address    | Operating System | Role                     |
+| --------------- | ------------- | ---------------- | ------------------------ |
+| zbx01           | 192.168.56.10 | CentOS Stream 9  | Zabbix Monitoring Server |
+| web01           | 192.168.56.11 | Ubuntu 22.04     | Nginx Web Server         |
+| app01           | 192.168.56.12 | CentOS Stream 9  | Apache Tomcat            |
+| rmq01           | 192.168.56.13 | CentOS Stream 9  | RabbitMQ                 |
+| mc01            | 192.168.56.14 | CentOS Stream 9  | Memcached                |
+| db01            | 192.168.56.15 | CentOS Stream 9  | MariaDB Database         |
 
-  vagrant plugin install vagrant-hostmanager
+All virtual machines communicate through a private network configured in Vagrant.
 
-- Sufficient RAM and disk space. The configured VMs request approximately 8.5 GB of RAM total (2048 + 900 + 600 + 4200 + 800). To run them all concurrently, a host with at least 12 GB RAM is recommended. Allow ~20 GB free disk space for boxes and provisioning artifacts.
-- A working internet connection for the first `vagrant up` (to download boxes and packages during provisioning).
-- On Linux hosts: you may need to install additional kernel modules for VirtualBox (e.g., `virtualbox-dkms`) and ensure you can run VirtualBox as your user.
+## Project Screenshots
 
-Notes:
+### Zabbix Monitoring Dashboard
 
-- If you cannot run all VMs concurrently due to host resource limits, start only the required VM(s) with `vagrant up <vm-name>` (examples below).
-- The `vagrant-hostmanager` plugin will attempt to update your system hosts file. It may prompt for a password or require manual action on some systems. If it fails, you can add the private IPs to `/etc/hosts` manually.
+![Zabbix Dashboard](screenshots/zabbix-dashboard.png)
 
-## How to bring up the environment
+### Infrastructure Hosts Availability
 
-1. Clone or open this repository and cd into the project directory.
+![Hosts Availability](screenshots/hosts-availability.png)
 
-2. Install prerequisites listed above (Vagrant, VirtualBox, `vagrant-hostmanager`).
+### Infrastructure Monitoring Metrics
 
-3. Start the full environment:
+![the platform photo](screenshots/platform.png)
 
-   vagrant up
-   - To force a specific provider (if multiple are installed), use `vagrant up --provider=virtualbox`.
+## Technology Stack
 
-   - To bring up a single machine only, specify its name (example):
+| Category               | Technologies                  |
+| ---------------------- | ----------------------------- |
+| Infrastructure as Code | Vagrant                       |
+| Virtualization         | Oracle VirtualBox             |
+| Automation             | Bash Shell Scripts            |
+| Web Server             | Nginx                         |
+| Application Server     | Apache Tomcat                 |
+| Database               | MariaDB                       |
+| Message Broker         | RabbitMQ                      |
+| Caching                | Memcached                     |
+| Monitoring             | Zabbix 7.0                    |
+| Monitoring Agent       | Zabbix Agent 2                |
+| Operating Systems      | Ubuntu 22.04, CentOS Stream 9 |
 
-     vagrant up db01
+## Key Features
 
-4. SSH into a machine:
+### 1. Automated Infrastructure Provisioning
 
-   vagrant ssh db01
+- Defined multiple virtual machines using a centralized Vagrantfile.
+- Automated VM creation and configuration.
+- Assigned static private IP addresses.
+- Used dedicated provisioning scripts for each infrastructure service.
 
-5. Common lifecycle commands:
+### 2. Automated Service Configuration
 
-   vagrant halt # stop all VMs
-   vagrant reload db01 # restart and re-provision db01
-   vagrant destroy # remove all VMs and their storage
+Each infrastructure component has its own provisioning script:
 
-## Verification and where to look
+- `nginx.sh` – Installs and configures Nginx.
+- `tomcat.sh` – Installs and configures Apache Tomcat.
+- `mariadb.sh` – Installs and configures MariaDB.
+- `rabbitmq.sh` – Installs and configures RabbitMQ.
+- `memcached.sh` – Installs and configures Memcached.
+- `zabbix-server.sh` – Installs and configures the Zabbix monitoring server.
+- `zabbix-agent.sh` – Installs and configures Zabbix Agent 2 on monitored hosts.
 
-- After `vagrant up`, provisioning shell scripts run automatically. You can inspect each script in the repository (e.g., `mariadb.sh`, `nginx.sh`) to see installed packages, configuration files, and service ports.
-- VMs use a private network with stable IPs (192.168.56.11 - 192.168.56.15). Access services from your host at those IPs, for example:
-  - Nginx (web01): http://192.168.56.11/ (or access via forwarded ports if added later)
-  - Tomcat (app01): check `/opt/tomcat` or configured service ports in `tomcat.sh`
-  - MariaDB (db01): connect at 192.168.56.15:3306 (if the provisioning opens the port)
+### 3. Centralized Infrastructure Monitoring
 
-## Troubleshooting
+Zabbix 7.0 provides centralized monitoring for the infrastructure.
 
-- If `vagrant up` fails with VirtualBox kernel module errors on Linux, run your distribution's VirtualBox kernel module installer (for example `sudo apt install virtualbox-dkms` on Debian/Ubuntu) and reboot or reload kernel modules.
-- If `vagrant-hostmanager` fails to write `/etc/hosts`, run the command with elevated privilege when prompted or add the IP-to-hostname mappings manually to `/etc/hosts`:
+Monitoring components include:
 
-  192.168.56.15 db01
-  192.168.56.14 mc01
-  192.168.56.13 rmq01
-  192.168.56.12 app01
-  192.168.56.11 web01
+- Centralized monitoring through Zabbix Server.
+- Zabbix Agent 2 installed on infrastructure VMs.
+- Passive agent checks.
+- Host availability monitoring.
+- Infrastructure metrics and monitoring dashboards.
 
-- If provisioning scripts fail, inspect the machine logs via `vagrant ssh <vm>` and check `/var/log/` or the relevant service logs. You can also re-run provisioning with:
+### 4. Reproducible Environment
 
-  vagrant provision <vm-name>
+The infrastructure can be recreated using Vagrant and the provisioning scripts, reducing repetitive manual configuration and improving consistency.
 
-## Security and notes
+## Project Structure
 
-- The VM provisioning scripts run with elevated privileges (they use `privileged: true`). Review the scripts before running in untrusted environments.
-- This setup is intended for local development and testing only — do not expose production data or sensitive services without proper hardening.
+```text
+vprofile-test/
+│
+├── Vagrantfile
+│
+├── nginx.sh
+├── tomcat.sh
+├── mariadb.sh
+├── rabbitmq.sh
+├── memcached.sh
+│
+├── zabbix-server.sh
+├── zabbix-agent.sh
+│
+└── README.md
+```
 
-## Next steps / improvements
+_The structure above represents the main infrastructure and provisioning files. Update it if your repository contains additional directories or files._
 
-- Add explicit port forwarding for services you want accessible on localhost.
-- Add a simple `hosts` file sample or automated check to ensure required host prerequisites are met.
-- Convert provisioning to Ansible for idempotent provisioning and easier maintenance.
+## Prerequisites
 
-If you want, I can:
+Make sure the following tools are installed on your host machine:
 
-- add port forwards to the `Vagrantfile` for specific services (e.g., Tomcat on 8080),
-- create a small script to check host prerequisites and print guidance before `vagrant up`, or
-- generate minimal usage examples for each service (how to connect to MariaDB, RabbitMQ, etc.).
+- [Oracle VirtualBox](https://www.virtualbox.org/)
+- [Vagrant](https://developer.hashicorp.com/vagrant/install)
+- Git
+- A system with sufficient RAM and available disk space to run multiple virtual machines.
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd vprofile-test
+```
+
+### 2. Start the Infrastructure
+
+```bash
+vagrant up
+```
+
+Vagrant creates the virtual machines and executes their associated provisioning scripts.
+
+### 3. Check VM Status
+
+```bash
+vagrant status
+```
+
+### 4. Access a Specific VM
+
+```bash
+vagrant ssh zbx01
+```
+
+You can connect to any VM by replacing `zbx01` with its name.
+
+### 5. Run a Specific Provisioner
+
+To execute a specific provisioning task without rerunning every provisioner:
+
+```bash
+vagrant provision mc01 --provision-with zabbix-agent-mc01
+```
+
+The same approach can be used with the other named Zabbix agent provisioners.
+
+## Zabbix Monitoring
+
+The Zabbix frontend is accessible at:
+
+```text
+http://192.168.56.10/zabbix
+```
+
+Default frontend credentials:
+
+```text
+Username: Admin
+Password: zabbix
+```
+
+**Security note:** Change the default password after the first login.
+
+The Zabbix server monitors the infrastructure through Zabbix Agent 2 using passive checks.
+
+| Host  | Agent IP      | Agent Port |
+| ----- | ------------- | ---------- |
+| zbx01 | 192.168.56.10 | 10050      |
+| web01 | 192.168.56.11 | 10050      |
+| app01 | 192.168.56.12 | 10050      |
+| rmq01 | 192.168.56.13 | 10050      |
+| mc01  | 192.168.56.14 | 10050      |
+| db01  | 192.168.56.15 | 10050      |
+
+Zabbix Server listens on TCP port `10051`.
+
+## Validation and Testing
+
+The following checks were performed during implementation:
+
+- Verified that the virtual machines were provisioned.
+- Checked the status of Zabbix Agent 2 services.
+- Verified that remote agents listen on TCP port `10050`.
+- Tested passive agent connectivity from the Zabbix server using `zabbix_get`.
+- Confirmed successful `agent.ping` responses (`1`) from the five remote infrastructure hosts.
+- Accessed the Zabbix frontend and reviewed host availability.
+
+Example connectivity test:
+
+```bash
+zabbix_get -s 192.168.56.15 -p 10050 -k agent.ping
+```
+
+Expected output:
+
+```text
+1
+```
+
+## Future Improvements
+
+Potential enhancements for future iterations:
+
+- Introduce Ansible for configuration management.
+- Containerize application components using Docker.
+- Introduce Kubernetes for container orchestration.
+- Improve monitoring with custom dashboards, triggers, and alerting.
+- Integrate CI/CD automation.
+
+## Learning Outcomes
+
+This project provided hands-on experience with:
+
+- Infrastructure as Code concepts.
+- Automated infrastructure provisioning.
+- Linux system administration.
+- Bash scripting and service configuration.
+- Multi-tier application architecture.
+- Network configuration and service connectivity.
+- Centralized monitoring using Zabbix.
 
 ---
 
-Generated: updated README with Vagrant usage and host prerequisites.
+**Project Focus:** Automated Infrastructure Provisioning | Multi-Tier Architecture | Linux Administration | Bash Scripting | Infrastructure Monitoring
+
+**Author:** Duha Hafiz Ibrahim
