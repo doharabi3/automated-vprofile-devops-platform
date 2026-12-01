@@ -29,13 +29,14 @@ Before running this environment on your workstation (Linux, macOS, or Windows), 
 - VirtualBox installed (recommended latest stable release). If you prefer another provider, update the `Vagrantfile` accordingly.
 - Vagrant plugin `vagrant-hostmanager` (used by this Vagrantfile to update /etc/hosts). Install with:
 
-	vagrant plugin install vagrant-hostmanager
+  vagrant plugin install vagrant-hostmanager
 
 - Sufficient RAM and disk space. The configured VMs request approximately 8.5 GB of RAM total (2048 + 900 + 600 + 4200 + 800). To run them all concurrently, a host with at least 12 GB RAM is recommended. Allow ~20 GB free disk space for boxes and provisioning artifacts.
 - A working internet connection for the first `vagrant up` (to download boxes and packages during provisioning).
 - On Linux hosts: you may need to install additional kernel modules for VirtualBox (e.g., `virtualbox-dkms`) and ensure you can run VirtualBox as your user.
 
 Notes:
+
 - If you cannot run all VMs concurrently due to host resource limits, start only the required VM(s) with `vagrant up <vm-name>` (examples below).
 - The `vagrant-hostmanager` plugin will attempt to update your system hosts file. It may prompt for a password or require manual action on some systems. If it fails, you can add the private IPs to `/etc/hosts` manually.
 
@@ -47,46 +48,45 @@ Notes:
 
 3. Start the full environment:
 
-	vagrant up
+   vagrant up
+   - To force a specific provider (if multiple are installed), use `vagrant up --provider=virtualbox`.
 
-	- To force a specific provider (if multiple are installed), use `vagrant up --provider=virtualbox`.
+   - To bring up a single machine only, specify its name (example):
 
-	- To bring up a single machine only, specify its name (example):
-
-		vagrant up db01
+     vagrant up db01
 
 4. SSH into a machine:
 
-	vagrant ssh db01
+   vagrant ssh db01
 
 5. Common lifecycle commands:
 
-	vagrant halt           # stop all VMs
-	vagrant reload db01    # restart and re-provision db01
-	vagrant destroy        # remove all VMs and their storage
+   vagrant halt # stop all VMs
+   vagrant reload db01 # restart and re-provision db01
+   vagrant destroy # remove all VMs and their storage
 
 ## Verification and where to look
 
 - After `vagrant up`, provisioning shell scripts run automatically. You can inspect each script in the repository (e.g., `mariadb.sh`, `nginx.sh`) to see installed packages, configuration files, and service ports.
 - VMs use a private network with stable IPs (192.168.56.11 - 192.168.56.15). Access services from your host at those IPs, for example:
-	- Nginx (web01): http://192.168.56.11/ (or access via forwarded ports if added later)
-	- Tomcat (app01): check `/opt/tomcat` or configured service ports in `tomcat.sh`
-	- MariaDB (db01): connect at 192.168.56.15:3306 (if the provisioning opens the port)
+  - Nginx (web01): http://192.168.56.11/ (or access via forwarded ports if added later)
+  - Tomcat (app01): check `/opt/tomcat` or configured service ports in `tomcat.sh`
+  - MariaDB (db01): connect at 192.168.56.15:3306 (if the provisioning opens the port)
 
 ## Troubleshooting
 
 - If `vagrant up` fails with VirtualBox kernel module errors on Linux, run your distribution's VirtualBox kernel module installer (for example `sudo apt install virtualbox-dkms` on Debian/Ubuntu) and reboot or reload kernel modules.
 - If `vagrant-hostmanager` fails to write `/etc/hosts`, run the command with elevated privilege when prompted or add the IP-to-hostname mappings manually to `/etc/hosts`:
 
-	192.168.56.15 db01
-	192.168.56.14 mc01
-	192.168.56.13 rmq01
-	192.168.56.12 app01
-	192.168.56.11 web01
+  192.168.56.15 db01
+  192.168.56.14 mc01
+  192.168.56.13 rmq01
+  192.168.56.12 app01
+  192.168.56.11 web01
 
 - If provisioning scripts fail, inspect the machine logs via `vagrant ssh <vm>` and check `/var/log/` or the relevant service logs. You can also re-run provisioning with:
 
-	vagrant provision <vm-name>
+  vagrant provision <vm-name>
 
 ## Security and notes
 
@@ -106,4 +106,5 @@ If you want, I can:
 - generate minimal usage examples for each service (how to connect to MariaDB, RabbitMQ, etc.).
 
 ---
+
 Generated: updated README with Vagrant usage and host prerequisites.
